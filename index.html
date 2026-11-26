@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Credential Sheet</title>
+<meta name="description" content="M's certification and career tracker through May 2027.">
+<meta name="theme-color" content="#16212B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Credentials">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a drafting sheet — title block up top, tabbed "views" of the plan, drawing-number footer. */
+:root{
+  --paper:#F3F6F7; --sheet:#FFFFFF; --ink:#16212B; --muted:#5B6B78; --rule:#D5DDE2; --grid:#E7EDF0;
+  --accent:#2453C2; --accent-soft:#E3EAFB; --good:#1E7A4C; --good-soft:#DDF1E6; --warn:#A35A00; --warn-soft:#FBEBD3; --bad:#B42318; --bad-soft:#FBE1DE;
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0E1419; --sheet:#151D24; --ink:#E3E9EE; --muted:#93A3B0; --rule:#2A3640; --grid:#1B252D;
+  --accent:#86A8FF; --accent-soft:#1C2A4A; --good:#5FD39A; --good-soft:#14301F; --warn:#F2B25E; --warn-soft:#3A2810; --bad:#FF8A80; --bad-soft:#3D1A17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1419; --sheet:#151D24; --ink:#E3E9EE; --muted:#93A3B0; --rule:#2A3640; --grid:#1B252D;
+  --accent:#86A8FF; --accent-soft:#1C2A4A; --good:#5FD39A; --good-soft:#14301F; --warn:#F2B25E; --warn-soft:#3A2810; --bad:#FF8A80; --bad-soft:#3D1A17; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+img{max-width:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:860px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.label{font:500 11px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* Title block */
+.tb{background:var(--sheet);border:1.5px solid var(--ink);display:grid;grid-template-columns:1fr auto}
+.tb-main{padding:14px 16px;border-right:1.5px solid var(--ink);min-width:0}
+.tb-main h1{font-size:30px;font-weight:700;letter-spacing:.01em}
+.tb-main p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.tb-side{display:grid;grid-template-rows:1fr 1fr;min-width:112px}
+.tb-cell{padding:8px 12px;display:flex;flex-direction:column;justify-content:center}
+.tb-cell+.tb-cell{border-top:1.5px solid var(--ink)}
+.tb-cell b{font:600 22px/1 var(--f-mono)}
+.meter{height:6px;background:var(--grid);margin-top:10px;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--accent);transition:width .4s}
+@media (max-width:480px){.tb-main h1{font-size:25px}.tb-side{min-width:96px}}
+
+/* Tabs */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;
+  margin:14px -4px 0;padding:6px 4px;background:var(--paper)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--rule);background:var(--sheet);padding:7px 13px;cursor:pointer;font:500 14px var(--f-body);color:var(--muted);border-radius:2px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+
+.view{margin-top:14px;display:grid;gap:14px}
+.panel{background:var(--sheet);border:1px solid var(--rule);padding:16px}
+.panel h2{font-size:22px;font-weight:600}
+.panel>.label{display:block;margin-bottom:6px}
+.hint{color:var(--muted);font-size:14px;margin:4px 0 0}
+.notice{border:1px dashed var(--warn);background:var(--warn-soft);color:var(--ink);padding:10px 12px;font-size:14px}
+
+/* Items */
+.items{list-style:none;margin:10px 0 0;padding:0;display:grid}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--rule)}
+.item:first-child{border-top:0}
+.item input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);cursor:pointer}
+.item .t{min-width:0}
+.item .t span{display:block}
+.item .t small{color:var(--muted);font-size:13px}
+.item.done .t span{color:var(--muted);text-decoration:line-through}
+.pill{font:500 11px/1 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;padding:5px 7px;border-radius:2px;white-space:nowrap;background:var(--grid);color:var(--muted)}
+.pill.over{background:var(--bad-soft);color:var(--bad)}
+.pill.soon{background:var(--warn-soft);color:var(--warn)}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+
+/* Overview */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--rule);background:var(--sheet)}
+.stat{padding:12px 14px;min-width:0}
+.stat+.stat{border-left:1px solid var(--rule)}
+.stat b{display:block;font:600 26px/1.1 var(--f-mono)}
+.stat b.bad{color:var(--bad)}
+.certbars{display:grid;gap:10px;margin-top:10px}
+.cb{display:grid;grid-template-columns:minmax(0,9rem) 1fr 3.2rem;gap:10px;align-items:center;font-size:14px}
+.cb .bar{height:8px;background:var(--grid);position:relative}
+.cb .bar i{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.cb .mono{text-align:right;color:var(--muted);font-size:13px}
+
+/* Cert cards */
+.cert-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.cert-head h2 small{font:500 13px var(--f-mono);color:var(--muted);margin-left:6px}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.links a{font-size:13px;text-decoration:none;border:1px solid var(--rule);padding:5px 9px;border-radius:2px}
+.links a:hover{border-color:var(--accent)}
+details{margin-top:10px;border-top:1px solid var(--rule);padding-top:8px}
+summary{cursor:pointer;font-weight:500;font-size:14px;color:var(--accent)}
+details ul,details ol{margin:8px 0 0;padding-left:20px;font-size:14px;display:grid;gap:4px}
+
+/* Timeline */
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1.5px;background:var(--rule)}
+.tl-month{font:600 15px var(--f-display);letter-spacing:.06em;text-transform:uppercase;padding:14px 0 4px 22px;color:var(--muted)}
+.tl-month:first-child{padding-top:0}
+.tl-row{display:grid;grid-template-columns:12px 3.6rem 1fr auto;gap:10px;align-items:center;padding:7px 0}
+.tl-row .dot{width:12px;height:12px;border:2px solid var(--accent);background:var(--sheet);border-radius:50%;position:relative;z-index:1}
+.tl-row.done .dot{background:var(--accent)}
+.tl-row.over .dot{border-color:var(--bad)}
+.tl-row .d{font:500 13px var(--f-mono);color:var(--muted)}
+.tl-row .t{min-width:0;font-size:14px}
+.tl-row.done .t{color:var(--muted);text-decoration:line-through}
+.tl-row.today{border-top:1.5px dashed var(--accent);margin-top:4px}
+
+/* Forms */
+.form{display:grid;gap:10px;margin-top:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.row2{grid-template-columns:1fr}}
+.field{display:grid;gap:4px;min-width:0}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:9px 10px;font-size:16px}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+.btn{border:1.5px solid var(--ink);background:var(--ink);color:var(--sheet);padding:9px 16px;font-weight:600;cursor:pointer;border-radius:2px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);background:var(--paper);padding:6px 10px;font-size:13px;cursor:pointer;border-radius:2px}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+
+/* Log */
+.log{list-style:none;margin:10px 0 0;padding:0}
+.log li{display:grid;grid-template-columns:4.6rem 1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--rule);font-size:14px}
+.log li .n{min-width:0;color:var(--muted)}
+.log li .n b{color:var(--ink);font-weight:500;display:block}
+.x{background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 6px;font-size:16px}
+.x:hover{color:var(--bad)}
+.empty{color:var(--muted);font-size:14px;padding:12px 0 2px}
+.slide{display:flex;align-items:center;gap:10px;margin-top:6px}
+.slide input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:24px;margin:0}
+.slide .mono{font-size:13px;color:var(--accent);min-width:3ch;text-align:right}
+.cprog{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-top:10px}
+.cprog .bar{height:10px;background:var(--grid);position:relative}
+.cprog .bar i{position:absolute;inset:0 auto 0 0;background:var(--accent);transition:width .4s}
+.cprog b{font:600 28px/1 var(--f-mono);color:var(--accent)}
+.cprog.full .bar i{background:var(--good)}.cprog.full b{color:var(--good)}
+
+/* Writer output */
+.out{white-space:pre-wrap;background:var(--paper);border:1px solid var(--rule);padding:14px;font-size:15px;min-height:80px}
+.out.placeholder{color:var(--muted)}
+.status{font-size:13px;color:var(--muted)}
+
+.foot{margin-top:22px;border-top:1.5px solid var(--ink);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="tb">
+    <div class="tb-main">
+      <div class="label">ME Career Plan · Nov 2026 – May 2027</div>
+      <h1>Credential Sheet</h1>
+      <p>CAD, GD&amp;T, FEA and LinkedIn prep before graduation.</p>
+      <div class="meter" aria-hidden="true"><i id="meter" style="width:0"></i></div>
+    </div>
+    <div class="tb-side">
+      <div class="tb-cell"><span class="label">Complete</span><b id="pct" class="mono">0%</b></div>
+      <div class="tb-cell"><span class="label">Grad in</span><b id="days" class="mono">—</b></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-v="overview">Overview</button>
+    <button class="tab" role="tab" data-v="certs">Certifications</button>
+    <button class="tab" role="tab" data-v="timeline">Timeline</button>
+    <button class="tab" role="tab" data-v="log">Study log</button>
+    <button class="tab" role="tab" data-v="write">Write</button>
+    <button class="tab" role="tab" data-v="linkedin">LinkedIn</button>
+  </nav>
+
+
+  <!-- OVERVIEW -->
+  <section class="view" id="v-overview">
+    <div class="stats">
+      <div class="stat"><span class="label">Done</span><b id="s-done" class="mono">0</b></div>
+      <div class="stat"><span class="label">Overdue</span><b id="s-over" class="mono">0</b></div>
+      <div class="stat"><span class="label">Studied 7d</span><b id="s-hrs" class="mono">0h</b></div>
+    </div>
+    <div class="panel">
+      <span class="label">Up next</span>
+      <h2>This week</h2>
+      <ul class="items" id="next"></ul>
+    </div>
+    <div class="panel">
+      <span class="label">By credential</span>
+      <h2>Progress</h2>
+      <div class="certbars" id="bars"></div>
+    </div>
+    <div class="panel">
+      <span class="label">Backup</span>
+      <h2>Save a copy</h2>
+      <p class="hint">Progress saves in this browser only. Export a backup now and then, and import it on another device or if Safari clears its data.</p>
+      <div class="btns" style="margin-top:10px">
+        <button class="btn ghost" id="bkExport" type="button">Export backup</button>
+        <label class="btn ghost" for="bkFile" style="display:inline-block">Import backup</label>
+        <input id="bkFile" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p class="status" id="bkStatus" style="margin:8px 0 0"></p>
+    </div>
+  </section>
+
+  <!-- CERTS -->
+  <section class="view" id="v-certs" hidden></section>
+
+  <!-- TIMELINE -->
+  <section class="view" id="v-timeline" hidden>
+    <div class="panel">
+      <span class="label">Milestones</span>
+      <h2>Nov 2026 – May 2027</h2>
+      <p class="hint">Tick a milestone here or on its certification card.</p>
+      <ol class="tl" id="tl" style="margin-top:14px"></ol>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section class="view" id="v-log" hidden>
+    <div class="panel">
+      <span class="label">New entry</span>
+      <h2>Log a study session</h2>
+      <form class="form" id="logForm">
+        <div class="row2">
+          <label class="field"><span class="label">Credential</span><select id="logCert"></select></label>
+          <label class="field"><span class="label">Minutes</span><input id="logMin" type="number" min="5" max="600" step="5" value="60" inputmode="numeric"></label>
+        </div>
+        <div class="row2">
+          <label class="field"><span class="label">Date</span><input id="logDate" type="date"></label>
+          <label class="field"><span class="label">What you did</span><input id="logNote" type="text" placeholder="e.g. CSWA sample exam, part 2"></label>
+        </div>
+        <div class="btns"><button class="btn" id="logBtn" type="submit">Add session</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <span class="label">Totals</span>
+      <h2>Hours by credential</h2>
+      <div class="certbars" id="hrbars"></div>
+    </div>
+    <div class="panel">
+      <span class="label">History</span>
+      <h2>Sessions</h2>
+      <ul class="log" id="logList"><li class="empty" style="display:block;border:0">No sessions yet. Add your first one above.</li></ul>
+    </div>
+  </section>
+
+  <!-- WRITE -->
+  <section class="view" id="v-write" hidden>
+    <div class="panel">
+      <span class="label">Drafting help</span>
+      <h2>Say it roughly, get it written</h2>
+      <p class="hint">Explain what you want to say in your own words. "Open in Claude" starts a chat with your full prompt filled in, including your background (UConn ME '27, ME28, CAD/FEA focus). Just hit send.</p>
+      <form class="form" id="wForm">
+        <div class="field"><span class="label">Type</span>
+          <div class="chips" id="wType">
+            <button type="button" class="chip" aria-pressed="true" data-k="email">Email</button>
+            <button type="button" class="chip" aria-pressed="false" data-k="post">LinkedIn post</button>
+            <button type="button" class="chip" aria-pressed="false" data-k="dm">LinkedIn message</button>
+            <button type="button" class="chip" aria-pressed="false" data-k="about">LinkedIn About</button>
+          </div>
+        </div>
+        <div class="field"><span class="label">Quick starts</span>
+          <div class="chips" id="wPresets"></div>
+        </div>
+        <label class="field"><span class="label">Who it's to</span><input id="wTo" type="text" placeholder="e.g. engineer I job shadowed at The Lee Company"></label>
+        <label class="field"><span class="label">What you want to say</span><textarea id="wMsg" placeholder="e.g. thank them for the job shadow last year, say I graduate in May, ask if they know of any openings on the design team"></textarea></label>
+        <div class="field"><span class="label">Tone</span>
+          <div class="chips" id="wTone">
+            <button type="button" class="chip" aria-pressed="true" data-k="professional">Professional</button>
+            <button type="button" class="chip" aria-pressed="false" data-k="warm">Warm</button>
+            <button type="button" class="chip" aria-pressed="false" data-k="brief">Short and direct</button>
+          </div>
+        </div>
+        <div class="btns"><button class="btn" id="wGo" type="submit">Open in Claude</button><button class="btn ghost" id="wCopy" type="button">Copy prompt</button><span class="status" id="wStatus" style="align-self:center"></span></div>
+      </form>
+    </div>
+    <div class="panel">
+      <span class="label">Preview</span>
+      <h2>Prompt Claude will get</h2>
+      <div class="out placeholder" id="wOut" style="margin-top:10px">Fill in the form above and your prompt shows up here. Read Claude's draft over and change anything that doesn't sound like you before sending.</div>
+    </div>
+  </section>
+
+  <!-- LINKEDIN -->
+  <section class="view" id="v-linkedin" hidden>
+    <div class="panel">
+      <span class="label">Profile</span>
+      <h2>Profile checklist</h2>
+      <ul class="items" id="liList"></ul>
+    </div>
+    <div class="panel">
+      <span class="label">Posting</span>
+      <h2>When and what to post</h2>
+      <ul style="margin:10px 0 0;padding-left:20px;display:grid;gap:6px;font-size:14px">
+        <li><b>Each credential:</b> add it under Licenses &amp; Certifications with the issuer and credential URL. Ansys badges share from Credly; MathWorks certificates have a Share on LinkedIn button.</li>
+        <li><b>CSWA and CSWP:</b> worth a short post. Badge image, one line on what you practiced, one line on why it matters for CAD work.</li>
+        <li><b>ME28:</b> one project post: the problem, your part (CAD + Ansys), one thing you learned. Check with your advisor first about what's shareable on a Navy project.</li>
+        <li><b>Format:</b> 3–5 short lines plus an image. Tag the issuer (SolidWorks, Ansys, MathWorks).</li>
+        <li><b>Grad intro post:</b> any time. Graduating May 2027, what you're building skills in, the roles you want.</li>
+      </ul>
+      <div class="btns" style="margin-top:12px"><button class="btn ghost" type="button" data-goto="write" data-preset="cert">Draft a cert post</button><button class="btn ghost" type="button" data-goto="write" data-preset="intro">Draft a grad intro post</button></div>
+    </div>
+    <div class="panel">
+      <span class="label">Your settings</span>
+      <h2>Open to Work</h2>
+      <ul style="margin:10px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14px">
+        <li>Titles: Mechanical Engineer, Mechanical Design Engineer, Design Engineer, CAD Engineer, Manufacturing Engineer</li>
+        <li>Locations: Hartford, New Haven, New London/Groton, Providence, Boston (+ Portsmouth NH/Kittery if you'd move)</li>
+        <li>On-site and hybrid · Full-time · Start May 2027</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="foot label">
+    <span>DWG NO. ME-27-CERT</span><span id="saved">Saved on this device</span><span id="rev">REV —</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+const CERTS=[
+ {id:"cswa",name:"SolidWorks CSWA → CSWP",short:"SolidWorks",cost:"Free via student routes",
+  links:[["SkillForce voucher","https://www.solidworks.com/skillforce"],["Student certification program","https://www.solidworks.com/sw/education/cad-certification-student-program.htm"],["SolidProfessor vouchers","https://www.solidprofessor.com/?p=10417"],["CSWA exam guide","https://solidprofessor.com/?p=9925637"]],
+  tips:["Start with the tutorials built into SolidWorks (Help → Tutorials), then the CSWA prep course on MySolidWorks.","Take the official sample exam on solidworks.com, timed, at least twice.","Drill the common question types: parts from drawings, edit-and-remeasure, and assemblies with mates.","Answers are mostly mass properties — set units and material exactly as the question says every time.","Ready when you finish a sample exam with time left and every mass correct."]},
+ {id:"gdt",name:"GD&T Fundamentals (ASME Y14.5)",short:"GD&T",cost:"Low cost to ~$300",
+  links:[["GD&T Basics course","https://course.gdandtbasics.com/courses/gdt-fundamentals"],["Mitutoyo EDU-G415","https://mitutoyo.com/?p=36838"],["ASME learning path","https://www.asme.org/learning-development/find-course/asme-y14-5-geometric-dimensioning-and-tolerancing-(gd-t)-fundamentals-learning-path"],["Engineers Edge","https://www.engineersedge.com/training_engineering/gdt-online-training.htm"]],
+  tips:["Keep a symbol reference chart open and redo each lesson's examples without the answers.","Read real drawings out loud: what each feature control frame controls, to which datums, by how much.","Add GD&T to one of your own SolidWorks drawings (an ME28 part is ideal).","Check ASME student membership or UConn for a discount before paying."]},
+ {id:"ansys",name:"Ansys Innovation Courses",short:"Ansys",cost:"Free courses and badges",
+  links:[["Free courses","https://innovationspace.ansys.com/product-category/free-learning/"],["Example FEA badge","https://www.credly.com/org/ansys/badge/ansys-course-completion-fea-analysis-of-the-finite-"],["Associate certifications","https://innovationspace.ansys.com/certifications/courses/capturing-complex-response-associate-certification"]],
+  tips:["After each course, rebuild its example yourself before moving on.","Apply it to the ME28 tow-cable model — e.g. a mesh convergence study you can talk about in interviews.","Good picks: structural/FEA basics, then anything on cables, tension or nonlinear materials."]},
+ {id:"matlab",name:"MathWorks Onramps",short:"MathWorks",cost:"Free",
+  links:[["MATLAB Onramp","https://matlabacademy.mathworks.com"],["Simulink Onramp","https://matlabacademy.mathworks.com/details/simulink-onramp/simulink"],["Onramp FAQ","https://www.mathworks.com/learn/training/online-courses-faq.html"]],
+  tips:["Use a laptop — Onramps don't run on a phone.","Sign up with your UConn email.","Each takes about an evening; do them in order."]},
+ {id:"lss",name:"Lean Six Sigma Yellow Belt",short:"Six Sigma",cost:"Free–$250",
+  links:[["GoLeanSixSigma (free)","https://old.goleansixsigma.com/product/free-lean-six-sigma-training"],["QI Macros","https://qimacros.com/Moneybelt/Yellow-Belt-Certification"],["ASU ($149)","https://asuforlife.asu.edu/catalog/lean-six-sigma-yellow-belt-certification"],["UNC Charlotte ($250)","https://online.charlotte.edu/?p=4143"]],
+  tips:["Optional — do it after CAD and GD&T.","A university-issued belt reads better on a resume than an unknown provider.","Focus on DMAIC and the 8 wastes; relate examples to manufacturing."]},
+ {id:"career",name:"Resume & LinkedIn",short:"Resume/LinkedIn",cost:"",links:[["Plan doc","https://claude.ai/artifact/FbFXKdAGrVvqcfDHfyXTMN"]],
+  tips:["Give ME28 its own Projects section above work experience.","Name your parts: CAD of the capture features, Ansys cable-tension analysis, SpiRobs-style arm research.","Add numbers once you have results.","Keep Aqua to one or two lines: reliability, pressure, people."]}
+];
+const PCT_ITEMS=new Set(["matlab-onramp","simulink-onramp","gdt-done","lss-done"]);
+const ITEMS=[
+ ["matlab-onramp","matlab","Finish MATLAB Onramp","2026-11-17"],
+ ["simulink-onramp","matlab","Finish Simulink Onramp","2026-11-17"],
+ ["cswa-ask","cswa","Ask UConn ME about free CSWA vouchers","2026-11-17"],
+ ["cswa-skillforce","cswa","Submit SkillForce voucher form","2026-11-17"],
+ ["resume-me28","career","Rework resume around ME28","2026-11-30"],
+ ["gdt-pick","gdt","Pick a GD&T course","2026-12-08"],
+ ["ansys-1","ansys","Earn first free FEA badge","2026-12-15"],
+ ["gdt-start","gdt","Start GD&T course","2026-12-15"],
+ ["cswa-sample","cswa","Pass a timed CSWA sample exam","2026-12-20"],
+ ["cswa-pass","cswa","Pass the CSWA","2026-12-31"],
+ ["ansys-3","ansys","Reach 2–3 Ansys badges","2026-12-31"],
+ ["gdt-done","gdt","Finish GD&T course","2027-02-15"],
+ ["cswp-pass","cswa","Take the CSWP","2027-02-28"],
+ ["li-badges","career","Post badges on LinkedIn","2027-02-28"],
+ ["lss-pick","lss","Pick a Yellow Belt provider (optional)","2027-03-31"],
+ ["lss-done","lss","Earn Yellow Belt (optional)","2027-04-15"],
+ ["resume-final","career","Update resume with ME28 results","2027-05-01"]
+].map(([id,cert,title,due])=>({id,cert,title,due,pct:PCT_ITEMS.has(id)}));
+const LI=[
+ ["li-open","Turn on Open to Work (recruiters only or public)"],
+ ["li-headline","Headline: Mechanical Engineering @ UConn '27 | CAD & FEA | SolidWorks · Ansys"],
+ ["li-project","Add ME28 under Projects (after checking what's shareable)"],
+ ["li-certs","Add each credential under Licenses & Certifications"],
+ ["li-intro","Publish a short grad intro post"],
+ ["li-photo","Professional photo and banner"]
+];
+const GRAD=new Date(2027,4,9);
+
+let done={}, prog={}, log=[], rev="—";
+const w=it=>done[it.id]?1:(it.pct?Math.min(99,+prog[it.id]||0)/100:0);
+const pctOf=its=>its.length?Math.round(its.reduce((a,i)=>a+w(i),0)/its.length*100):0;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fmt=s=>parse(s).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function statusOf(it){
+  if(done[it.id]) return {cls:"ok",txt:"Done"};
+  const diff=Math.round((parse(it.due)-today())/864e5);
+  if(diff<0) return {cls:"over",txt:(-diff)+"d late"};
+  if(diff<=7) return {cls:"soon",txt:diff===0?"Today":diff+"d left"};
+  return {cls:"",txt:fmt(it.due)};
+}
+const certName=id=>(CERTS.find(c=>c.id===id)||{}).short||id;
+
+function itemRow(it){
+  const st=statusOf(it);
+  return `<li class="item ${done[it.id]?"done":""}"><input type="checkbox" id="cb-${it.id}" data-id="${it.id}" ${done[it.id]?"checked":""} aria-label="${esc(it.title)}">
+  <div class="t"><label for="cb-${it.id}"><span>${esc(it.title)}</span><small>${esc(certName(it.cert))} · due ${fmt(it.due)}</small></label>${it.pct&&!done[it.id]?`<div class="slide"><input type="range" min="0" max="100" step="5" value="${+prog[it.id]||0}" data-pct="${it.id}" aria-label="${esc(it.title)} percent complete"><span class="mono">${+prog[it.id]||0}%</span></div>`:""}</div>
+  <span class="pill ${st.cls}">${st.txt}</span></li>`;
+}
+
+function render(){
+  const total=ITEMS.length, n=ITEMS.filter(i=>done[i.id]).length, pct=pctOf(ITEMS);
+  $("#pct").textContent=pct+"%"; $("#meter").style.width=pct+"%";
+  $("#days").textContent=Math.max(0,Math.round((GRAD-today())/864e5))+"d";
+  const over=ITEMS.filter(i=>!done[i.id]&&parse(i.due)<today());
+  $("#s-done").textContent=n+"/"+total;
+  const so=$("#s-over"); so.textContent=over.length; so.classList.toggle("bad",over.length>0);
+  const wk=new Date(today());wk.setDate(wk.getDate()-6);
+  const mins=log.filter(l=>parse(l.date)>=wk).reduce((a,l)=>a+(+l.minutes||0),0);
+  $("#s-hrs").textContent=(Math.round(mins/6)/10)+"h";
+
+  const horizon=new Date(today());horizon.setDate(horizon.getDate()+14);
+  let next=ITEMS.filter(i=>!done[i.id]&&parse(i.due)<=horizon);
+  if(!next.length) next=ITEMS.filter(i=>!done[i.id]).slice(0,3);
+  $("#next").innerHTML=next.length?next.map(itemRow).join(""):`<li class="empty">Everything's checked off. Nice work.</li>`;
+
+  $("#bars").innerHTML=CERTS.map(c=>{const p=pctOf(ITEMS.filter(i=>i.cert===c.id));
+    return `<div class="cb"><span>${esc(c.short)}</span><div class="bar"><i style="width:${p}%"></i></div><span class="mono">${p}%</span></div>`}).join("");
+
+  $("#v-certs").innerHTML=CERTS.map(c=>{const its=ITEMS.filter(i=>i.cert===c.id),d=its.filter(i=>done[i.id]).length,p=pctOf(its);
+    return `<article class="panel"><div class="cert-head"><h2>${esc(c.name)}<small>${d}/${its.length} done</small></h2>${c.cost?`<span class="label">${esc(c.cost)}</span>`:""}</div>
+    <div class="cprog ${p===100?"full":""}"><div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(c.short)} progress"><i style="width:${p}%"></i></div><b>${p}%</b></div>
+    <ul class="items">${its.map(itemRow).join("")}</ul>
+    <div class="links">${c.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>
+    <details><summary>How to study</summary><ul>${c.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details></article>`}).join("");
+
+  let html="",lastM="",todayPlaced=false;const t0=today();
+  ITEMS.slice().sort((a,b)=>a.due.localeCompare(b.due)).forEach(it=>{
+    const m=parse(it.due).toLocaleDateString(undefined,{month:"long",year:"numeric"});
+    if(m!==lastM){html+=`<li class="tl-month">${m}</li>`;lastM=m}
+    let cls=done[it.id]?"done":(parse(it.due)<t0?"over":"");
+    if(!todayPlaced&&parse(it.due)>=t0){cls+=" today";todayPlaced=true}
+    const st=statusOf(it);
+    html+=`<li class="tl-row ${cls}"><span class="dot"></span><span class="d">${fmt(it.due)}</span><label class="t" for="tl-${it.id}"><input type="checkbox" id="tl-${it.id}" data-id="${it.id}" ${done[it.id]?"checked":""} style="accent-color:var(--accent);margin-right:6px;vertical-align:-2px">${esc(it.title)}</label><span class="pill ${st.cls}">${st.txt}</span></li>`;
+  });
+  $("#tl").innerHTML=html;
+
+  $("#liList").innerHTML=LI.map(([id,t])=>`<li class="item ${done[id]?"done":""}"><input type="checkbox" id="cb-${id}" data-id="${id}" ${done[id]?"checked":""}><label class="t" for="cb-${id}"><span>${esc(t)}</span></label><span></span></li>`).join("");
+
+  renderLog();
+  $("#rev").textContent="REV "+rev;
+}
+
+function renderLog(){
+  const tot={};log.forEach(l=>tot[l.cert]=(tot[l.cert]||0)+(+l.minutes||0));
+  const max=Math.max(60,...Object.values(tot));
+  $("#hrbars").innerHTML=CERTS.map(c=>{const m=tot[c.id]||0;return `<div class="cb"><span>${esc(c.short)}</span><div class="bar"><i style="width:${m/max*100}%"></i></div><span class="mono">${(Math.round(m/6)/10)}h</span></div>`}).join("");
+  const rows=log.slice().sort((a,b)=>(b.date+b.createdAt).localeCompare(a.date+a.createdAt));
+  $("#logList").innerHTML=rows.length?rows.map(l=>`<li><span class="mono" style="color:var(--muted);font-size:13px">${fmt(l.date)}</span><span class="n"><b>${esc(certName(l.cert))}</b>${esc(l.note||"")}</span><span class="mono">${l.minutes}m</span><button class="x" data-del="${l.id}" aria-label="Delete session">×</button></li>`).join(""):`<li class="empty" style="display:block;border:0">No sessions yet. Add your first one above.</li>`;
+}
+
+/* ---- persistence ---- */
+function setSaved(t){$("#saved").textContent=t}
+function localLoad(){let raw=null;try{raw=localStorage.getItem("credsheet")}catch(e){}
+  let st=JSON.parse(JSON.stringify(SEED));try{if(raw)st=JSON.parse(raw)}catch(e){}
+  done=st.done||{};prog=st.prog||{};log=st.log||[];rev=st.updatedAt?iso(new Date(st.updatedAt)):"—";
+  if(!raw){localSave()}}
+function localSave(){const at=new Date().toISOString();rev=iso(new Date(at));try{localStorage.setItem("credsheet",JSON.stringify({done,prog,log,updatedAt:at}))}catch(e){setSaved("Couldn't save. Private browsing may be on.")}}
+const SEED={done:{"li-headline":"2026-11-10","li-open":"2026-11-10"},prog:{"matlab-onramp":30},log:[]};
+function saveDone(){localSave();setSaved("Saved on this device · "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}))}
+document.addEventListener("input",e=>{
+  const id=e.target.dataset&&e.target.dataset.pct; if(!id) return;
+  const lab=e.target.nextElementSibling; if(lab) lab.textContent=e.target.value+"%";
+});
+document.addEventListener("change",e=>{
+  const ds=e.target.dataset||{};
+  if(ds.pct){const v=+e.target.value;
+    if(v>=100){done[ds.pct]=iso(today());delete prog[ds.pct]} else prog[ds.pct]=v;
+    render(); saveDone(); return}
+  const id=ds.id; if(!id) return;
+  if(e.target.checked){done[id]=iso(today());delete prog[id]} else delete done[id];
+  render(); saveDone();
+});
+
+/* ---- tabs ---- */
+const VIEWS=["overview","certs","timeline","log","write","linkedin"];
+function show(v){if(!VIEWS.includes(v))v="overview";VIEWS.forEach(x=>{$("#v-"+x).hidden=x!==v});
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{location.hash=b.dataset.v;show(b.dataset.v);window.scrollTo({top:0})});
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+
+/* ---- log ---- */
+$("#logCert").innerHTML=CERTS.map(c=>`<option value="${c.id}">${esc(c.short)}</option>`).join("");
+$("#logDate").value=iso(today());
+$("#logForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const entry={cert:$("#logCert").value,minutes:Math.max(1,Math.min(600,parseInt($("#logMin").value,10)||0)),date:$("#logDate").value||iso(today()),note:$("#logNote").value.trim().slice(0,140),createdAt:new Date().toISOString()};
+  if(!entry.minutes) return;
+  const btn=$("#logBtn");btn.disabled=true;
+  log.push({...entry,id:"l"+Date.now()});saveDone();
+  $("#logNote").value="";render();
+  btn.disabled=false;
+});
+$("#logList").addEventListener("click",async e=>{
+  const id=e.target.dataset&&e.target.dataset.del;if(!id)return;
+  const b=e.target;
+  if(b.dataset.confirm!=="1"){b.dataset.confirm="1";b.textContent="Delete?";b.style.color="var(--bad)";setTimeout(()=>{if(b.isConnected){b.dataset.confirm="";b.textContent="×";b.style.color=""}},3000);return}
+  log=log.filter(l=>l.id!==id); saveDone(); render();
+});
+
+/* ---- writer ---- */
+const PRESETS={
+  lee:{type:"email",label:"Lee Company follow-up",to:"An engineer I job shadowed at The Lee Company (I have their business card)",msg:"Thank them again for the job shadow day, remind them who I am, say I'm graduating from UConn in May 2027 with a mechanical engineering degree and ask if there are any entry-level design or engineering openings, or who I should talk to."},
+  thanks:{type:"email",label:"Interview thank-you",to:"Interviewer",msg:"Thank them for the interview, mention one thing we talked about, restate my interest and why my senior design project is relevant."},
+  ref:{type:"email",label:"Ask for a reference",to:"A UConn professor",msg:"Ask if they'd be willing to be a reference for full-time mechanical engineering jobs, remind them which course I took with them, offer to send my resume."},
+  cert:{type:"post",label:"Cert earned post",to:"My LinkedIn network",msg:"I just passed the SolidWorks CSWA. Say what I practiced to prepare and that it's part of building CAD skills for a design engineering role after I graduate in May."},
+  intro:{type:"post",label:"Grad intro post",to:"My LinkedIn network",msg:"Introduce myself: graduating from UConn in May 2027 with a mechanical engineering degree, working on a Navy UUV recovery senior design project (CAD + Ansys), building CAD and FEA certifications, looking for entry-level mechanical/design engineering roles in New England."},
+  recruiter:{type:"dm",label:"Recruiter message",to:"A recruiter at a New England engineering company",msg:"Short intro, say I'm graduating in May 2027, interested in their mechanical/design engineering roles, ask if they'd be open to a quick chat."}
+};
+let wType="email",wTone="professional";
+$("#wPresets").innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button type="button" class="chip" data-p="${k}">${esc(p.label)}</button>`).join("");
+function setChip(group,k){document.querySelectorAll(group+" .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.k===k))}
+$("#wType").onclick=e=>{const k=e.target.dataset.k;if(k){wType=k;setChip("#wType",k)}};
+$("#wTone").onclick=e=>{const k=e.target.dataset.k;if(k){wTone=k;setChip("#wTone",k)}};
+function applyPreset(k){const p=PRESETS[k];if(!p)return;wType=p.type;setChip("#wType",p.type);$("#wTo").value=p.to;$("#wMsg").value=p.msg;$("#wMsg").focus()}
+$("#wPresets").onclick=e=>{const k=e.target.dataset.p;if(k)applyPreset(k)};
+document.addEventListener("click",e=>{const g=e.target.dataset&&e.target.dataset.goto;if(!g)return;location.hash=g;show(g);if(e.target.dataset.preset)applyPreset(e.target.dataset.preset);window.scrollTo({top:0})});
+
+const ABOUT="Background (use only what's relevant, never invent facts): Name goes by M. Mechanical Engineering student at UConn (Storrs), graduating May 2027. Senior design project ME28: an autonomous UUV that recovers a REMUS 600 for the Navy; M's team does CAD modeling of the capture/attachment features and Ansys Workbench analysis of tow-cable tension across materials, and researched a SpiRobs-style wrapping arm; School of Computing students write the detection code. Building credentials in SolidWorks (CSWA/CSWP), GD&T, Ansys FEA and MATLAB. Wants entry-level mechanical/design engineering roles, CAD-focused, in New England. Has worked as a server/bartender at a restaurant in Clinton, CT since 2020. Did a job shadow day at The Lee Company.";
+const KIND={email:"an email. Start with 'Subject: ...' on the first line, then a blank line, then the email. Sign off with '[Your name]' as the signature placeholder",post:"a LinkedIn post: 3-6 short lines, no hashtag spam (at most 3 relevant hashtags at the end), no emojis unless natural",dm:"a LinkedIn direct message under 90 words",about:"a LinkedIn About section, first person, 3 short paragraphs"};
+const TONE={professional:"professional and confident, not stiff",warm:"warm and personable but still professional",brief:"short and direct; cut every unnecessary word"};
+
+function buildPrompt(){
+  const msg=$("#wMsg").value.trim(); if(!msg) return "";
+  return `Help me write ${KIND[wType]}.\nTone: ${TONE[wTone]}.\nRecipient: ${$("#wTo").value.trim()||"not specified"}.\nWhat I want to say, in my own words:\n"""${msg}"""\n\n${ABOUT}\n\nRules: sound like a real 21-year-old engineer, not a template. Plain language. No clichés like "I hope this email finds you well", "passionate", "leverage", or "excited to announce". Don't invent accomplishments, numbers, dates or names I didn't give. Use [brackets] for any detail I need to fill in. Give me only the finished text.`;
+}
+function preview(){const p=buildPrompt(),o=$("#wOut");if(p){o.textContent=p;o.classList.remove("placeholder")}}
+["#wTo","#wMsg"].forEach(sel=>$(sel).addEventListener("input",preview));
+["#wType","#wTone","#wPresets"].forEach(sel=>$(sel).addEventListener("click",()=>setTimeout(preview,0)));
+$("#wForm").addEventListener("submit",e=>{
+  e.preventDefault(); const p=buildPrompt();
+  if(!p){$("#wStatus").textContent="Add what you want to say first.";return}
+  preview(); $("#wStatus").textContent="Opening Claude…";
+  location.href="https://claude.ai/new?q="+encodeURIComponent(p);
+});
+$("#wCopy").onclick=()=>{const p=buildPrompt();
+  if(!p){$("#wStatus").textContent="Add what you want to say first.";return}
+  preview(); const ok=()=>{$("#wCopy").textContent="Copied";$("#wStatus").textContent="Paste it into any Claude chat.";setTimeout(()=>$("#wCopy").textContent="Copy prompt",1500)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(p).then(ok).catch(sel)}else sel();
+  function sel(){const r=document.createRange();r.selectNodeContents($("#wOut"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("#wStatus").textContent="Prompt selected. Copy it from the menu."}};
+
+/* ---- backup ---- */
+$("#bkExport").onclick=()=>{
+  const data=JSON.stringify({app:"credential-sheet",version:1,exportedAt:new Date().toISOString(),done,prog,log},null,2);
+  const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download="credential-sheet-backup-"+iso(today())+".json";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  $("#bkStatus").textContent="Backup exported. Save it to Files or iCloud Drive.";
+};
+$("#bkFile").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  try{const d=JSON.parse(await f.text());
+    if(d.app!=="credential-sheet"||typeof d.done!=="object") throw 0;
+    done=d.done||{};prog=d.prog||{};log=Array.isArray(d.log)?d.log:[];saveDone();render();
+    $("#bkStatus").textContent="Imported backup from "+(d.exportedAt?new Date(d.exportedAt).toLocaleDateString():"file")+".";
+  }catch(err){$("#bkStatus").textContent="That file isn't a Credential Sheet backup. Pick the .json file you exported."}
+  e.target.value="";
+});
+
+/* ---- boot ---- */
+localLoad(); render(); setSaved("Saved on this device");
+})();
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
